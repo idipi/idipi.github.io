@@ -14,7 +14,7 @@ The CV is generated from Python source and published with the Astro site as
 
 From the repository root:
 
-```
+```bash
 npm run setup:cv
 npm run build:cv
 ```
@@ -24,7 +24,7 @@ This writes `public/cv.pdf`, which Astro copies to `dist/cv.pdf` during
 
 For production-grade typography, install Liberation Sans locally:
 
-```
+```bash
 sudo apt install fonts-liberation
 ```
 
