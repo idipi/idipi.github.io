@@ -1,14 +1,15 @@
 version: 2
 updates:
+  # The site is static on GitHub Pages: npm packages run only at build time,
+  # so updates are batched monthly.
   # npm dependencies:
   # - regular minor/patch updates are grouped to reduce PR noise
   # - major updates stay as separate PRs and should be reviewed manually
-  # - security updates are not delayed by cooldown
+  # - security updates are not delayed by cooldown and arrive as one PR
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "07:00"
       timezone: "Etc/UTC"
     versioning-strategy: "increase"
@@ -28,6 +29,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "typescript"
@@ -36,8 +41,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "07:30"
       timezone: "Etc/UTC"
     commit-message:
