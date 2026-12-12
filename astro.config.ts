@@ -10,19 +10,11 @@ export default defineConfig({
   },
   fonts: [
     {
-      name: "IBM Plex Sans",
-      cssVariable: "--font-ibm-plex-sans",
+      name: "Schibsted Grotesk",
+      cssVariable: "--font-schibsted",
       provider: fontProviders.google(),
       fallbacks: ["sans-serif"],
-      weights: [400, 500, 600, 700],
-      styles: ["normal"],
-    },
-    {
-      name: "IBM Plex Mono",
-      cssVariable: "--font-ibm-plex-mono",
-      provider: fontProviders.google(),
-      fallbacks: ["monospace"],
-      weights: [400, 500],
+      weights: [300, 400, 500, 700, 800],
       styles: ["normal"],
     },
   ],

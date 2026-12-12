@@ -1,253 +1,619 @@
 ---
+import { Font } from "astro:assets";
 import Base from "@/layouts/Base.astro";
 import { SITE } from "@/config";
-import { STATS, PROJECTS } from "@/data/extras";
-import cv from "../../tools/cv/cv.json";
+import { cv, jobs, companies, degree, languages } from "@/lib/cv";
+import { lastPush, repoInfo } from "@/lib/live";
+import repos from "@/data/repos.json";
 
-const VISIBLE_BULLETS = 3;
-const [firstName, ...rest] = cv.name.split(" ");
+const current = jobs[0];
+const push = await lastPush(SITE.githubUser);
+const picks = await Promise.all(
+  repos.items.map(async item => {
+    const info = await repoInfo(item.repo);
+    return {
+      why: item.why,
+      name: info?.name ?? item.repo,
+      url: info?.url ?? `https://github.com/${item.repo}`,
+      stars: info?.stars,
+    };
+  })
+);
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 ---
 
 <Base>
-  <div class="wrap">
-    <nav class="no-print flex items-center justify-between py-5">
-      <span class="label">{SITE.city} / <span id="clock">--:--</span></span>
-      <div class="flex items-center gap-2">
-        <a
-          href="/cv.pdf"
-          class="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs transition hover:border-accent hover:text-accent"
-        >
-          Download PDF
-        </a>
-        <button
-          id="theme-btn"
-          type="button"
-          aria-label="Toggle theme"
-          class="grid size-8 place-items-center rounded-md border border-border bg-card transition hover:border-accent hover:text-accent"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            class="size-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="4"></circle>
-            <path
-              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-            ></path>
-          </svg>
-        </button>
-      </div>
-    </nav>
+  <Font slot="head" cssVariable="--font-schibsted" preload />
 
-    <header class="pt-10 pb-12 sm:pt-16 sm:pb-16">
-      <p
-        class="inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs"
-      >
-        <span class="relative flex size-2">
-          <span class="ping absolute inset-0 rounded-full bg-ok"></span>
-          <span class="relative size-2 rounded-full bg-ok"></span>
-        </span>
-        {SITE.availability}
-        <span class="text-subtle">{SITE.availabilityNote}</span>
-      </p>
-      <h1 class="mt-6 text-5xl font-semibold tracking-tight sm:text-7xl">
-        {firstName}{" "}<span class="text-subtle">{rest.join(" ")}</span>
-      </h1>
-      <p class="mt-3 text-xl font-medium text-accent sm:text-2xl">
-        {SITE.role}
-      </p>
-      <p
-        class="mt-6 max-w-2xl text-base leading-relaxed text-subtle sm:text-lg"
-      >
-        {cv.summary}
-      </p>
-      <div class="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
-        <a
-          href={`mailto:${cv.email}`}
-          class="underline decoration-border underline-offset-4 hover:decoration-accent"
-          >{cv.email}</a
+  <div class="page">
+    <header class="layout">
+      <div class="title">
+        <h1>{cv.name}</h1>
+        <p class="role">
+          {current.role} at {current.company.split(", ")[0]}, {
+            cv.location.split(", ")[0]
+          }
+        </p>
+      </div>
+
+      <p class="summary">{cv.summary}</p>
+
+      <div class="card">
+        <a href={`mailto:${cv.email}`}
+          >{cv.email.replace(/@.*/, "")}<wbr />{
+            cv.email.replace(/^[^@]*/, "")
+          }</a
         >
-        <a
-          href={SITE.github}
-          rel="noopener noreferrer"
-          class="underline decoration-border underline-offset-4 hover:decoration-accent"
-          >github.com/idipi</a
-        >
-        <span class="text-subtle">{cv.location}</span>
+        <a href={SITE.github}>github.com/{SITE.githubUser}</a>
+        <a class="pdf" href="/cv.pdf">Download CV as PDF</a>
+        <p class="live">
+          <span data-clock={SITE.timezone}>--:--</span> local time
+          <span data-push hidden={!push}>
+            <br />
+            Last push{" "}
+            <time
+              datetime={push?.at ?? ""}
+              data-ago
+              data-user={SITE.githubUser}
+            >
+              {push && `on ${fmtDate(push.at)}`}
+            </time>
+          </span>
+        </p>
       </div>
     </header>
 
-    <section
-      aria-label="Numbers"
-      class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
-    >
-      {
-        STATS.map(s => (
-          <div class="bg-card px-5 py-5">
-            <p class="font-mono text-3xl font-medium tracking-tight">
-              {s.value}
-            </p>
-            <p class="mt-1 text-sm text-subtle">{s.label}</p>
-          </div>
-        ))
-      }
-    </section>
+    <div class="layout body">
+      <main>
+        <h2>Experience</h2>
+        {
+          companies.map(c => {
+            const [name, ...rest] = c.company.split(", ");
+            return (
+              <section class="company">
+                <h3>
+                  {name}
+                  <span>{rest.join(", ")}</span>
+                </h3>
+                {c.roles.map(j => (
+                  <article class="job">
+                    <p class="dates">
+                      {j.from} &ndash; {j.to}
+                    </p>
+                    <h4>
+                      {j.role}
+                      {j.sub && <span>, {j.sub.toLowerCase()}</span>}
+                    </h4>
+                    {j.bullets.length > 0 && (
+                      <ul>
+                        {j.bullets.map(b => (
+                          <li>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ))}
+              </section>
+            );
+          })
+        }
+      </main>
 
-    <div class="mt-16 grid gap-12 lg:grid-cols-[1fr_17rem] lg:gap-16">
-      <section aria-labelledby="exp">
-        <h2 id="exp" class="mb-8 label">Experience</h2>
-        <ol class="relative space-y-12 border-l border-border pl-6 sm:pl-8">
-          {
-            cv.experience.map(job => (
-              <li class="relative">
-                <span class="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full border border-accent bg-background sm:-left-[calc(2rem+4.5px)]" />
-                <p class="font-mono text-xs text-subtle">{job.dates}</p>
-                <h3 class="mt-1 text-xl font-semibold">{job.title}</h3>
-                <p class="text-subtle">{job.company}</p>
-                <ul class="mt-4 space-y-2.5 leading-relaxed">
-                  {job.bullets.slice(0, VISIBLE_BULLETS).map(b => (
-                    <li class="relative pl-4 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2 before:bg-accent">
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                {job.bullets.length > VISIBLE_BULLETS && (
-                  <details class="group mt-2.5" open={false}>
-                    <summary class="no-print cursor-pointer list-none font-mono text-xs text-accent select-none">
-                      <span class="group-open:hidden">
-                        + {job.bullets.length - VISIBLE_BULLETS} more
-                      </span>
-                      <span class="hidden group-open:inline">- show less</span>
-                    </summary>
-                    <ul class="mt-2.5 space-y-2.5 leading-relaxed">
-                      {job.bullets.slice(VISIBLE_BULLETS).map(b => (
-                        <li class="relative pl-4 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2 before:bg-accent">
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-
-      <aside class="space-y-10">
-        <section aria-labelledby="skills">
-          <h2 id="skills" class="mb-4 label">Skills</h2>
-          <dl class="space-y-4">
+      <aside>
+        <section>
+          <h2>Skills</h2>
+          <dl class="skills">
             {
               cv.skills.map(s => (
                 <div>
-                  <dt class="text-sm font-medium">{s.group}</dt>
-                  <dd class="mt-1.5 flex flex-wrap gap-1.5">
-                    {s.items.map(i => (
-                      <span class="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-xs">
-                        {i}
-                      </span>
-                    ))}
-                  </dd>
+                  <dt>{s.group}</dt>
+                  <dd>{s.items.join(" · ")}</dd>
                 </div>
               ))
             }
           </dl>
         </section>
 
-        <section aria-labelledby="edu">
-          <h2 id="edu" class="mb-4 label">Education</h2>
-          <p class="text-sm font-medium">{cv.education.school}</p>
-          <p class="mt-0.5 text-sm text-subtle">
-            {cv.education.degree.replace(/^\s*\S+\s*/, "")}
+        <section>
+          <h2>Education</h2>
+          <p>
+            <strong>{cv.education.school}</strong><br />{degree}
           </p>
         </section>
 
-        <section aria-labelledby="lang">
-          <h2 id="lang" class="mb-4 label">Languages</h2>
-          <ul class="space-y-1 text-sm">
+        <section>
+          <h2>Languages</h2>
+          <ul class="langs">
             {
-              cv.languages.map(l => {
-                const m = l.match(/^(.*) \((.*)\)$/);
-                return (
-                  <li class="flex justify-between gap-3">
-                    <span>{m?.[1] ?? l}</span>
-                    <span class="text-subtle">{m?.[2]}</span>
-                  </li>
-                );
-              })
+              languages.map(l => (
+                <li>
+                  <span>{l.name}</span>
+                  <span>{l.level}</span>
+                </li>
+              ))
             }
           </ul>
         </section>
       </aside>
     </div>
 
-    <section aria-labelledby="proj" class="no-print mt-20">
-      <h2 id="proj" class="mb-6 label">Side projects</h2>
-      <div class="grid gap-4 sm:grid-cols-3">
-        {
-          PROJECTS.map(p => (
-            <a
-              href={p.href}
-              rel="noopener noreferrer"
-              class="group flex flex-col rounded-xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-accent"
-            >
-              <p class="flex items-center justify-between font-mono text-sm font-medium">
-                {p.name}
-                <span class="text-subtle transition group-hover:text-accent">
-                  &nearr;
-                </span>
-              </p>
-              <p class="mt-2 flex-1 text-sm leading-relaxed text-subtle">
-                {p.desc}
-              </p>
-              <p class="mt-4 font-mono text-xs text-subtle">
-                {p.tags.join(" / ")}
-              </p>
-            </a>
-          ))
-        }
-      </div>
-    </section>
+    {
+      picks.length > 0 && (
+        <section class="picks">
+          <h2>{repos.title}</h2>
+          <ol>
+            {picks.map((p, i) => (
+              <li>
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  <span class="rank">{String(i + 1).padStart(2, "0")}</span>
+                  <span class="what">
+                    <span class="name">
+                      <span class="owner">{p.name.split("/")[0]}/</span>
+                      <wbr />
+                      {p.name.split("/")[1]}
+                    </span>
+                    <span class="why">{p.why}</span>
+                  </span>
+                  {p.stars != null && (
+                    <span class="meta">
+                      <span aria-hidden="true">★</span>{" "}
+                      {compact.format(p.stars)}{" "}
+                      <span class="sr-only">stars</span>
+                    </span>
+                  )}
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
 
-    <footer
-      class="no-print mt-20 flex flex-wrap justify-between gap-2 border-t border-border py-8 font-mono text-xs text-subtle"
-    >
-      <span>&copy; {new Date().getFullYear()} {cv.name}</span>
-      <a
-        href="https://github.com/idipi/idipi.github.io"
-        rel="noopener noreferrer"
-        class="hover:text-accent">source</a
-      >
+    <footer>
+      Built from the same{" "}
+      <a href={`${SITE.repo}/blob/main/tools/cv/cv.json`}>cv.json</a> as the <a
+        href="/cv.pdf">PDF</a
+      >.
     </footer>
   </div>
 </Base>
 
 <script>
-  const root = document.documentElement;
-  document.getElementById("theme-btn")?.addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    localStorage.setItem("theme", next);
-  });
+  for (const el of document.querySelectorAll<HTMLElement>("[data-clock]")) {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: el.dataset.clock,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const tick = () => (el.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 15_000);
+  }
 
-  const clock = document.getElementById("clock");
-  const fmt = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Helsinki",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const tick = () => {
-    if (clock) clock.textContent = fmt.format(new Date());
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ["year", 31_536_000],
+    ["month", 2_592_000],
+    ["week", 604_800],
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+  ];
+  const ago = (iso: string) => {
+    const sec = (Date.parse(iso) - Date.now()) / 1000;
+    const [unit, size] = units.find(([, s]) => Math.abs(sec) >= s) ?? [
+      "minute",
+      60,
+    ];
+    return rtf.format(Math.round(sec / size), unit);
   };
-  tick();
-  setInterval(tick, 15000);
 
-  window.addEventListener("beforeprint", () => {
-    document.querySelectorAll("details").forEach(d => (d.open = true));
-  });
+  // The build-time value covers private repos; public pushes since then are picked up live.
+  const wrap = document.querySelector<HTMLElement>("[data-push]");
+  const time = wrap?.querySelector<HTMLTimeElement>("[data-ago]");
+  if (wrap && time) {
+    const render = () => {
+      if (!time.dateTime) return;
+      wrap.hidden = false;
+      time.textContent = ago(time.dateTime);
+    };
+    render();
+    setInterval(render, 60_000);
+
+    fetch(
+      `https://api.github.com/users/${time.dataset.user}/repos?sort=pushed&per_page=1`
+    )
+      .then(r => (r.ok ? r.json() : []))
+      .then(([repo]) => {
+        if (repo && (!time.dateTime || repo.pushed_at > time.dateTime)) {
+          time.dateTime = repo.pushed_at;
+          render();
+        }
+      })
+      .catch(() => {});
+  }
+
+  if (new URLSearchParams(location.search).has("grid")) {
+    document.documentElement.classList.add("show-grid");
+  }
 </script>
+
+<style is:global>
+  /*
+   * Type: major third scale (x1.25), fluid between narrow and wide viewports.
+   * Space: multiples of half a body line (0.75rem) to keep vertical rhythm.
+   * Columns: main and sidebar split at the golden ratio, which also puts the
+   * main column at a ~70 character measure.
+   */
+  :root {
+    --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);
+    --step-0: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
+    --step-1: clamp(1.25rem, 1.2rem + 0.22vw, 1.33rem);
+    --step-2: clamp(1.5625rem, 1.48rem + 0.36vw, 1.66rem);
+    --step-6: clamp(3.05rem, 1.9rem + 5.1vw, 5.96rem);
+
+    --space-2xs: 0.375rem;
+    --space-xs: 0.75rem;
+    --space-s: 1.125rem;
+    --space-m: 1.5rem;
+    --space-l: 2.25rem;
+    --space-xl: 3rem;
+    --space-2xl: 4.5rem;
+    --space-3xl: 6rem;
+
+    --content: 69rem;
+    --gutter: var(--space-2xl);
+
+    --paper: #f3efe6;
+    --card: #fbf9f4;
+    --ink: #1d1b17;
+    --muted: #6c675d;
+    --line: #dcd5c6;
+    --green: #1f5c43;
+    --green-dark: #174634;
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  a {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .page {
+    max-width: calc(var(--content) + 2 * var(--space-m));
+    margin: 0 auto;
+    padding: var(--space-2xl) var(--space-m) var(--space-xl);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl) var(--gutter);
+  }
+
+  h1 {
+    font-size: var(--step-6);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .role {
+    margin-top: var(--space-xs);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  .summary {
+    max-width: 38em;
+  }
+
+  .card {
+    align-self: start;
+    max-width: 24rem;
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+
+  .card .pdf {
+    margin-top: var(--space-xs);
+    padding: var(--space-xs) var(--space-s);
+    background: var(--green);
+    color: var(--card);
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+
+  .card .pdf:hover {
+    background: var(--green-dark);
+  }
+
+  .live {
+    margin-top: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  .body {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-m);
+    border-top: 2px solid var(--ink);
+  }
+
+  h2 {
+    font-size: var(--step-1);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-m);
+  }
+
+  .company + .company {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--ink);
+  }
+
+  .company h3 {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .company h3 span {
+    display: block;
+    font-size: var(--step-0);
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .job {
+    margin-top: var(--space-s);
+  }
+
+  .job + .job {
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line);
+  }
+
+  .dates {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--green);
+  }
+
+  .job h4 {
+    font-weight: 700;
+  }
+
+  .job h4 span {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .job ul {
+    margin-top: var(--space-xs);
+  }
+
+  .job li {
+    position: relative;
+    padding-left: var(--space-m);
+  }
+
+  .job li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  .job li::before {
+    content: "\2013";
+    position: absolute;
+    left: 0;
+    color: var(--green);
+  }
+
+  aside section + section {
+    margin-top: var(--space-xl);
+  }
+
+  aside p,
+  .skills dd {
+    color: var(--muted);
+  }
+
+  aside strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .skills div + div {
+    margin-top: var(--space-xs);
+  }
+
+  .skills dt {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .langs {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--space-l);
+  }
+
+  .langs li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: var(--space-2xs) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .langs li span + span {
+    color: var(--muted);
+  }
+
+  .picks {
+    margin: var(--space-3xl) calc(50% - 50vw) 0;
+    padding: var(--space-2xl) calc(50vw - 50%);
+    background: var(--green);
+    color: var(--paper);
+  }
+
+  .picks h2 {
+    font-size: var(--step-2);
+    letter-spacing: -0.02em;
+  }
+
+  .picks ol {
+    border-top: 1px solid rgb(243 239 230 / 0.25);
+  }
+
+  .picks a {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-m);
+    padding: var(--space-s) 0;
+    border-bottom: 1px solid rgb(243 239 230 / 0.25);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .picks a:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .picks a:focus-visible {
+    outline-color: var(--paper);
+  }
+
+  .rank {
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.2;
+    color: #aad1ba;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .what {
+    display: grid;
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .owner {
+    white-space: nowrap;
+  }
+
+  .why {
+    margin-top: var(--space-2xs);
+    max-width: 38em;
+  }
+
+  .meta {
+    grid-column: 2;
+    font-size: var(--step--1);
+    color: #b7d3c2;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  footer {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  @media (min-width: 56rem) {
+    .page {
+      padding-top: var(--space-3xl);
+    }
+
+    .layout {
+      grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    }
+
+    .title {
+      grid-column: 1 / -1;
+    }
+
+    .picks a {
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    .meta {
+      grid-column: 3;
+      text-align: right;
+    }
+  }
+
+  .show-grid .page {
+    position: relative;
+  }
+
+  .show-grid .page::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--space-m);
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--space-xs) - 1px),
+        rgb(31 92 67 / 0.15) calc(var(--space-xs) - 1px) var(--space-xs)
+      ),
+      linear-gradient(
+        to right,
+        rgb(226 64 28 / 0.08) 0 calc((100% - var(--gutter)) * 0.618),
+        transparent 0 calc((100% - var(--gutter)) * 0.618 + var(--gutter)),
+        rgb(226 64 28 / 0.08) 0
+      );
+  }
+</style>

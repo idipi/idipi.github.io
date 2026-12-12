@@ -1,11 +1,12 @@
 # CV
 
-The CV is generated from Python source and published with the Astro site as
-`/cv.pdf`.
+The CV is generated from `cv.json` and published with the Astro site as
+`/cv.pdf`. The site's main page reads the same file.
 
 ## Files
 
-- `cv_data.py` - all resume text (edit this to update content)
+- `cv.json` - all resume text (edit this to update content)
+- `cv_data.py` - loads `cv.json` for the PDF builder
 - `build_cv.py` - layout engine (fonts, sizes, colors, spacing). Don't need to
   touch this unless you're changing the design.
 - `requirements.txt` - pinned `reportlab` version

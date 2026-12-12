@@ -1,13 +1,22 @@
 {
   "name": "Jevgeni Diede",
-  "location": "Uusimaa, Finland",
+  "location": "Tallinn, Estonia",
   "email": "jevgeni.diede.work@outlook.com",
   "site": "idipi.github.io",
-  "summary": "Site Reliability Engineer with 3+ years of production operations experience across heterogeneous Kubernetes-based environments. Managed reliability for 8–10 independent production systems on AWS and Azure under 24/7 support with contractual SLA obligations (99.9%). Track record in incident response, SLO/SLI management, observability, and operational automation. Based in Finland (EU), open to hybrid roles in Finland or fully remote.",
+  "summary": "Three years of SRE work at Corewide before joining Omniva: 8–10 independent Kubernetes-based production systems on AWS and Azure, 24/7 support, 99.9% contractual SLAs. Focused on incident response, SLO/SLI management, observability, and operational automation.",
   "experience": [
     {
+      "title": "Cloud Engineer",
+      "company": "Omniva, Tallinn, Estonia",
+      "dates": "Jun 2026 – Present",
+      "bullets": [
+        "Run and support the Azure cloud environments behind business-critical logistics systems, with monitoring and incident response as part of daily work.",
+        "Design secure, cost-efficient cloud setups together with software engineers and architects."
+      ]
+    },
+    {
       "title": "Site Reliability Engineer – Operational Lead",
-      "company": "Corewide LLP, London, UK (remote)",
+      "company": "Corewide LLP, London, UK",
       "dates": "Apr 2024 – Nov 2025",
       "bullets": [
         "Owned operational reliability for multiple independent production environments across AWS and Azure, supporting applications including asynchronous video interviewing platforms, large-scale video hosting, and EKS-based fintech systems (Helm, Terraform).",
@@ -21,7 +30,7 @@
     },
     {
       "title": "Site Reliability Engineer",
-      "company": "Corewide LLP, London, UK (remote)",
+      "company": "Corewide LLP, London, UK",
       "dates": "Dec 2022 – Apr 2024",
       "bullets": [
         "Provided 24/7 on-call support for ~5 production Kubernetes clusters (with separate prod/staging/dev environments) hosting distinct application architectures.",
@@ -104,10 +113,10 @@
     "degree": " – Bachelor’s Degree (2018–2022)"
   },
   "languages": [
-    "Ukrainian (Native)",
-    "Russian (Native)",
     "English (Professional)",
-    "Finnish (Elementary)"
+    "Ukrainian (Native)",
+    "Russian (Fluent)",
+    "Estonian (Survival, \"tasapisi\")"
   ],
   "pdf": {
     "title": "SRE who actually answers pages at 3 AM",

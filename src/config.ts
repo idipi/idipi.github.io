@@ -1,11 +1,9 @@
 export const SITE = {
   website: "https://idipi.github.io",
   title: "Jevgeni Diede",
-  role: "Site Reliability Engineer",
-  desc: "Site Reliability Engineer. Production operations, observability, automation.",
+  desc: "Cloud and site reliability engineer in Estonia. Production operations, observability, automation.",
+  githubUser: "idipi",
   github: "https://github.com/idipi",
-  timezone: "Europe/Helsinki",
-  city: "Helsinki",
-  availability: "Open to work",
-  availabilityNote: "Finland hybrid or EU remote",
+  repo: "https://github.com/idipi/idipi.github.io",
+  timezone: "Europe/Tallinn",
 } as const;
