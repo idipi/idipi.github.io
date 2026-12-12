@@ -14,7 +14,7 @@ export default defineConfig({
       cssVariable: "--font-schibsted",
       provider: fontProviders.google(),
       fallbacks: ["sans-serif"],
-      weights: [300, 400, 500, 700, 800],
+      weights: [400, 500, 700, 800],
       styles: ["normal"],
     },
   ],

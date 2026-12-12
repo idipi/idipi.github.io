@@ -19,6 +19,7 @@ const picks = await Promise.all(
     };
   })
 );
+const pdfName = `${cv.name.replace(/ /g, "-")}-CV.pdf`;
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
@@ -28,7 +29,7 @@ const fmtDate = (iso: string) =>
   });
 ---
 
-<Base>
+<Base title={`${cv.name} · ${current.role}`}>
   <Font slot="head" cssVariable="--font-schibsted" preload />
 
   <div class="page">
@@ -50,11 +51,12 @@ const fmtDate = (iso: string) =>
           {cv.email.replace(/^[^@]*/, "")}
         </a>
         <a href={SITE.github}>github.com/{SITE.githubUser}</a>
-        <a class="pdf" href="/cv.pdf">
+        <a class="pdf" href="/cv.pdf" download={pdfName}>
           Download CV as PDF
         </a>
         <p class="live">
-          <span data-clock={SITE.timezone}>--:--</span> local time
+          <span data-clock={SITE.timezone}>--:--</span> in{" "}
+          {cv.location.split(", ")[0]}
           <span data-push hidden={!push}>
             <br />
             Last push{" "}
@@ -70,8 +72,8 @@ const fmtDate = (iso: string) =>
       </div>
     </header>
 
-    <div class="layout body">
-      <main>
+    <main class="layout body">
+      <section>
         <h2>Experience</h2>
         {companies.map(c => {
           const [name, ...rest] = c.company.split(", ");
@@ -102,7 +104,7 @@ const fmtDate = (iso: string) =>
             </section>
           );
         })}
-      </main>
+      </section>
 
       <aside>
         <section>
@@ -138,7 +140,7 @@ const fmtDate = (iso: string) =>
           </ul>
         </section>
       </aside>
-    </div>
+    </main>
 
     {picks.length > 0 && (
       <section class="picks">
@@ -171,9 +173,8 @@ const fmtDate = (iso: string) =>
     )}
 
     <footer>
-      Built from the same{" "}
-      <a href={`${SITE.repo}/blob/main/tools/cv/cv.json`}>cv.json</a> as the{" "}
-      <a href="/cv.pdf">PDF</a>.
+      This page and the PDF are generated from one data file and rebuilt every
+      few hours. <a href={SITE.repo}>Source on GitHub</a>.
     </footer>
   </div>
 </Base>
@@ -216,6 +217,7 @@ const fmtDate = (iso: string) =>
       if (!time.dateTime) return;
       wrap.hidden = false;
       time.textContent = ago(time.dateTime);
+      time.title = new Date(time.dateTime).toLocaleString();
     };
     render();
     setInterval(render, 60_000);
@@ -479,9 +481,9 @@ const fmtDate = (iso: string) =>
   }
 
   .picks {
-    margin: var(--space-3xl) calc(50% - 50vw) 0;
-    padding: var(--space-2xl) calc(50vw - 50%);
-    background: var(--green);
+    margin-top: var(--space-3xl);
+    padding-block: var(--space-2xl);
+    border-image: conic-gradient(var(--green) 0 0) fill 0 / 0 / 0 100vw;
     color: var(--paper);
   }
 
@@ -515,7 +517,7 @@ const fmtDate = (iso: string) =>
 
   .rank {
     font-size: var(--step-1);
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.2;
     color: #aad1ba;
     font-variant-numeric: tabular-nums;
