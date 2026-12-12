@@ -1,161 +1,253 @@
 ---
-import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import Base from "@/layouts/Base.astro";
 import { SITE } from "@/config";
-import { SOCIALS } from "@/constants";
-import getSortedPosts from "@/utils/getSortedPosts";
-import { getPath } from "@/utils/getPath";
+import { STATS, PROJECTS } from "@/data/extras";
+import cv from "../../tools/cv/cv.json";
 
-const projects = await getCollection("projects");
-const allPosts = await getCollection("blog");
-const recentPosts = getSortedPosts(allPosts).slice(0, 3);
+const VISIBLE_BULLETS = 3;
+const [firstName, ...rest] = cv.name.split(" ");
 ---
 
-<Layout title={SITE.title} description={SITE.desc}>
-  <Header />
-  <main id="main-content" class="app-layout pb-12">
-    <section class="border-b border-border py-10 sm:py-16">
-      <h1 class="text-4xl font-bold sm:text-5xl">{SITE.author}</h1>
-      <p class="mt-3 max-w-lg text-base leading-relaxed opacity-70 sm:text-lg">
-        {SITE.desc}
-      </p>
-      <div class="mt-5 flex flex-wrap gap-4">
-        {
-          SOCIALS.map(s => (
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-sm font-medium text-accent decoration-dashed underline-offset-4 hover:underline"
-            >
-              {s.name} &rarr;
-            </a>
-          ))
-        }
+<Base>
+  <div class="wrap">
+    <nav class="no-print flex items-center justify-between py-5">
+      <span class="label">{SITE.city} / <span id="clock">--:--</span></span>
+      <div class="flex items-center gap-2">
         <a
           href="/cv.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-sm font-medium text-accent decoration-dashed underline-offset-4 hover:underline"
+          class="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs transition hover:border-accent hover:text-accent"
         >
-          CV &rarr;
+          Download PDF
         </a>
+        <button
+          id="theme-btn"
+          type="button"
+          aria-label="Toggle theme"
+          class="grid size-8 place-items-center rounded-md border border-border bg-card transition hover:border-accent hover:text-accent"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+            ></path>
+          </svg>
+        </button>
       </div>
-    </section>
+    </nav>
 
-    <section class="mt-10">
+    <header class="pt-10 pb-12 sm:pt-16 sm:pb-16">
       <p
-        class="mb-6 text-xs font-semibold tracking-widest uppercase opacity-40"
+        class="inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs"
       >
-        Projects
+        <span class="relative flex size-2">
+          <span class="ping absolute inset-0 rounded-full bg-ok"></span>
+          <span class="relative size-2 rounded-full bg-ok"></span>
+        </span>
+        {SITE.availability}
+        <span class="text-subtle">{SITE.availabilityNote}</span>
       </p>
+      <h1 class="mt-6 text-5xl font-semibold tracking-tight sm:text-7xl">
+        {firstName}{" "}<span class="text-subtle">{rest.join(" ")}</span>
+      </h1>
+      <p class="mt-3 text-xl font-medium text-accent sm:text-2xl">
+        {SITE.role}
+      </p>
+      <p
+        class="mt-6 max-w-2xl text-base leading-relaxed text-subtle sm:text-lg"
+      >
+        {cv.summary}
+      </p>
+      <div class="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+        <a
+          href={`mailto:${cv.email}`}
+          class="underline decoration-border underline-offset-4 hover:decoration-accent"
+          >{cv.email}</a
+        >
+        <a
+          href={SITE.github}
+          rel="noopener noreferrer"
+          class="underline decoration-border underline-offset-4 hover:decoration-accent"
+          >github.com/idipi</a
+        >
+        <span class="text-subtle">{cv.location}</span>
+      </div>
+    </header>
+
+    <section
+      aria-label="Numbers"
+      class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
+    >
       {
-        projects.length === 0 ? (
-          <p class="opacity-60">No projects yet. Check back soon.</p>
-        ) : (
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {projects.map(project => (
-              <article class="flex flex-col rounded-lg border border-border p-5 transition duration-150 hover:-translate-y-0.5 hover:border-accent/50">
-                <div class="flex items-start justify-between gap-3">
-                  <h2 class="font-app leading-snug font-semibold">
-                    {project.data.title}
-                  </h2>
-                  {project.data.status !== "active" && (
-                    <span class="mt-0.5 shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-xs opacity-70">
-                      {project.data.status === "wip" ? "WIP" : "archived"}
-                    </span>
-                  )}
-                </div>
-                <p class="mt-2 flex-1 text-sm leading-relaxed opacity-70">
-                  {project.data.description}
-                </p>
-                {project.data.stack.length > 0 && (
-                  <div class="mt-4 flex flex-wrap gap-1.5">
-                    {project.data.stack.map(tech => (
-                      <span class="rounded-sm bg-muted px-2 py-0.5 font-mono text-xs">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div class="mt-4 flex gap-4">
-                  {project.data.repo && (
-                    <a
-                      href={project.data.repo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-xs font-medium text-accent decoration-dashed underline-offset-4 hover:underline"
-                    >
-                      Source &nearr;
-                    </a>
-                  )}
-                  {project.data.live && (
-                    <a
-                      href={project.data.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-xs font-medium text-accent decoration-dashed underline-offset-4 hover:underline"
-                    >
-                      Live &nearr;
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
+        STATS.map(s => (
+          <div class="bg-card px-5 py-5">
+            <p class="font-mono text-3xl font-medium tracking-tight">
+              {s.value}
+            </p>
+            <p class="mt-1 text-sm text-subtle">{s.label}</p>
           </div>
-        )
+        ))
       }
     </section>
 
-    {
-      recentPosts.length > 0 && (
-        <section class="mt-12 border-t border-border pt-10">
-          <p class="mb-6 text-xs font-semibold tracking-widest uppercase opacity-40">
-            Recent writing
-          </p>
-          <ul class="space-y-5">
-            {recentPosts.map(post => (
-              <li>
-                <a
-                  href={getPath(post.id, post.filePath)}
-                  class="group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-0"
-                >
-                  <span class="text-sm font-medium transition-opacity group-hover:opacity-100 sm:opacity-80">
-                    {post.data.title}
-                  </span>
-                  <span class="mx-3 hidden flex-1 border-b border-dashed border-border sm:block" />
-                  <time
-                    datetime={post.data.pubDatetime.toISOString()}
-                    class="font-mono text-xs opacity-40"
-                  >
-                    {post.data.pubDatetime.toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </time>
-                </a>
+    <div class="mt-16 grid gap-12 lg:grid-cols-[1fr_17rem] lg:gap-16">
+      <section aria-labelledby="exp">
+        <h2 id="exp" class="mb-8 label">Experience</h2>
+        <ol class="relative space-y-12 border-l border-border pl-6 sm:pl-8">
+          {
+            cv.experience.map(job => (
+              <li class="relative">
+                <span class="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full border border-accent bg-background sm:-left-[calc(2rem+4.5px)]" />
+                <p class="font-mono text-xs text-subtle">{job.dates}</p>
+                <h3 class="mt-1 text-xl font-semibold">{job.title}</h3>
+                <p class="text-subtle">{job.company}</p>
+                <ul class="mt-4 space-y-2.5 leading-relaxed">
+                  {job.bullets.slice(0, VISIBLE_BULLETS).map(b => (
+                    <li class="relative pl-4 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2 before:bg-accent">
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                {job.bullets.length > VISIBLE_BULLETS && (
+                  <details class="group mt-2.5" open={false}>
+                    <summary class="no-print cursor-pointer list-none font-mono text-xs text-accent select-none">
+                      <span class="group-open:hidden">
+                        + {job.bullets.length - VISIBLE_BULLETS} more
+                      </span>
+                      <span class="hidden group-open:inline">- show less</span>
+                    </summary>
+                    <ul class="mt-2.5 space-y-2.5 leading-relaxed">
+                      {job.bullets.slice(VISIBLE_BULLETS).map(b => (
+                        <li class="relative pl-4 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2 before:bg-accent">
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </li>
-            ))}
-          </ul>
-          <a
-            href="/posts"
-            class="mt-6 inline-block text-xs font-medium text-accent decoration-dashed underline-offset-4 hover:underline"
-          >
-            All posts &rarr;
-          </a>
+            ))
+          }
+        </ol>
+      </section>
+
+      <aside class="space-y-10">
+        <section aria-labelledby="skills">
+          <h2 id="skills" class="mb-4 label">Skills</h2>
+          <dl class="space-y-4">
+            {
+              cv.skills.map(s => (
+                <div>
+                  <dt class="text-sm font-medium">{s.group}</dt>
+                  <dd class="mt-1.5 flex flex-wrap gap-1.5">
+                    {s.items.map(i => (
+                      <span class="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-xs">
+                        {i}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
         </section>
-      )
-    }
-    <img src="https://idipi.goatcounter.com/count?p=/" />
-  </main>
-  <Footer />
-</Layout>
+
+        <section aria-labelledby="edu">
+          <h2 id="edu" class="mb-4 label">Education</h2>
+          <p class="text-sm font-medium">{cv.education.school}</p>
+          <p class="mt-0.5 text-sm text-subtle">
+            {cv.education.degree.replace(/^\s*\S+\s*/, "")}
+          </p>
+        </section>
+
+        <section aria-labelledby="lang">
+          <h2 id="lang" class="mb-4 label">Languages</h2>
+          <ul class="space-y-1 text-sm">
+            {
+              cv.languages.map(l => {
+                const m = l.match(/^(.*) \((.*)\)$/);
+                return (
+                  <li class="flex justify-between gap-3">
+                    <span>{m?.[1] ?? l}</span>
+                    <span class="text-subtle">{m?.[2]}</span>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <section aria-labelledby="proj" class="no-print mt-20">
+      <h2 id="proj" class="mb-6 label">Side projects</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {
+          PROJECTS.map(p => (
+            <a
+              href={p.href}
+              rel="noopener noreferrer"
+              class="group flex flex-col rounded-xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-accent"
+            >
+              <p class="flex items-center justify-between font-mono text-sm font-medium">
+                {p.name}
+                <span class="text-subtle transition group-hover:text-accent">
+                  &nearr;
+                </span>
+              </p>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-subtle">
+                {p.desc}
+              </p>
+              <p class="mt-4 font-mono text-xs text-subtle">
+                {p.tags.join(" / ")}
+              </p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <footer
+      class="no-print mt-20 flex flex-wrap justify-between gap-2 border-t border-border py-8 font-mono text-xs text-subtle"
+    >
+      <span>&copy; {new Date().getFullYear()} {cv.name}</span>
+      <a
+        href="https://github.com/idipi/idipi.github.io"
+        rel="noopener noreferrer"
+        class="hover:text-accent">source</a
+      >
+    </footer>
+  </div>
+</Base>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    sessionStorage.setItem("backUrl", "/");
+  const root = document.documentElement;
+  document.getElementById("theme-btn")?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("theme", next);
+  });
+
+  const clock = document.getElementById("clock");
+  const fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Helsinki",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const tick = () => {
+    if (clock) clock.textContent = fmt.format(new Date());
+  };
+  tick();
+  setInterval(tick, 15000);
+
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details").forEach(d => (d.open = true));
   });
 </script>
