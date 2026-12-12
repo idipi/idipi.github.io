@@ -27,6 +27,7 @@ RIGHT = 51.35433
 CONTENT_W = PAGE_W - LEFT - RIGHT  # 492.567
 BULLET_INDENT = 74.03 - LEFT       # 22.68
 TOP_NAME_Y = 782.04
+BOTTOM_Y = 51.35433
 
 # ---------------------------------------------------------------- colors
 C_NAME = (0.101961, 0.101961, 0.101961)      # #1A1A1A
@@ -132,10 +133,34 @@ def draw_line_segments(c, x, y, segments, font, size):
     return cx
 
 
-def draw_paragraph(c, text, x, y, width, style):
+class Pager:
+    """Starts a new page when the next block would run past the bottom margin."""
+
+    def __init__(self, c):
+        self.c = c
+        self.page = 1
+        self.number()
+
+    def number(self):
+        self.c.setFont(F_REG, 7.5)
+        self.c.setFillColor(hexcolor(C_PAGENUM))
+        self.c.drawString(346.9, 25.51, str(self.page))
+
+    def need(self, y, height):
+        if y - height >= BOTTOM_Y:
+            return y
+        self.c.showPage()
+        self.page += 1
+        self.number()
+        return TOP_NAME_Y
+
+
+def draw_paragraph(c, text, x, y, width, style, pager=None):
     """Draws a justified Paragraph and returns the y just below it."""
     p = Paragraph(text, style)
     w, h = p.wrap(width, 1000)
+    if pager:
+        y = pager.need(y, h)
     p.drawOn(c, x, y - h)
     return y - h
 
@@ -160,10 +185,7 @@ def build(output_path):
     c.setSubject(d.PDF_SUBJECT)
     c.setAuthor(d.PDF_AUTHOR)
 
-    # faint page number, top right (matches original)
-    c.setFont(F_REG, 7.5)
-    c.setFillColor(hexcolor(C_PAGENUM))
-    c.drawString(346.9, 25.51, "1")
+    pager = Pager(c)
 
     # --- name
     c.setFont(F_BOLD, 17)
@@ -208,6 +230,7 @@ def build(output_path):
     y -= 12  # gap to first job title baseline
 
     for i, job in enumerate(d.EXPERIENCE):
+        y = pager.need(y, 60)
         c.setFont(F_BOLD, 9.5)
         c.setFillColor(hexcolor(C_JOBTITLE))
         c.drawString(LEFT, y, job["title"])
@@ -218,12 +241,13 @@ def build(output_path):
         y -= 12
         for j, bullet_text in enumerate(job["bullets"]):
             html = "\u2022 " + bullet_text
-            y2 = draw_paragraph(c, html, LEFT, y, CONTENT_W, STYLE_BULLET)
+            y2 = draw_paragraph(c, html, LEFT, y, CONTENT_W, STYLE_BULLET, pager)
             y = y2 - (0 if j == len(job["bullets"]) - 1 else 3)
         if i != len(d.EXPERIENCE) - 1:
             y -= 14  # gap before next job title
 
     # --- TECHNICAL SKILLS
+    y = pager.need(y - 15, 12 + 13.4 * len(d.SKILLS)) + 15
     y = section_header(c, "TECHNICAL SKILLS", y - 15)
     y -= 12
     label_x = LEFT
@@ -238,6 +262,7 @@ def build(output_path):
         y -= 13.4
 
     # --- EDUCATION & LANGUAGES
+    y = pager.need(y + 13.4 - 15, 45) - 13.4 + 15
     y = section_header(c, "EDUCATION & LANGUAGES", y + 13.4 - 15)
     y -= 12
     c.setFont(F_BOLD, 9)

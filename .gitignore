@@ -29,3 +29,5 @@ public/cv.pdf
 
 # Debug
 npm-debug.log*
+
+__pycache__/

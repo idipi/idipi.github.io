@@ -16,5 +16,5 @@ export default [
   },
   { rules: { "no-console": "error" } },
   prettier,
-  { ignores: ["dist/**", ".astro", "node_modules/", "public/pagefind/**"] },
+  { ignores: ["dist/**", ".astro", "node_modules/", "tools/**"] },
 ];

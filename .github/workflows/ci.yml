@@ -7,6 +7,7 @@ on:
     branches: [main]
   schedule:
     - cron: "0 7 * * 1"
+    - cron: "17 */3 * * *"
 
 permissions:
   contents: read
@@ -33,6 +34,7 @@ jobs:
       - run: npx markdownlint-cli2 "**/*.md"
 
   audit:
+    if: github.event_name != 'schedule' || github.event.schedule == '0 7 * * 1'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -46,7 +48,7 @@ jobs:
       - run: npm audit --audit-level=high
 
   build:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' || github.event.schedule == '17 */3 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -67,15 +69,20 @@ jobs:
       - run: python tools/cv/build_cv.py public/cv.pdf
       - run: npm ci
       - run: npm run build:site
+        env:
+          GH_ACTIVITY_TOKEN: ${{ secrets.GH_ACTIVITY_TOKEN }}
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: [lint, audit, build]
-    if: github.event_name == 'push'
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      needs.build.result == 'success' &&
+      !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     permissions:
       pages: write
