@@ -16,7 +16,6 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
-      include: "scope"
     cooldown:
       semver-major-days: 14
       semver-minor-days: 7
@@ -36,6 +35,9 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "typescript"
+      # Types follow the Node major in .node-version.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions are checked separately from npm packages.
   - package-ecosystem: "github-actions"
@@ -46,7 +48,6 @@ updates:
       timezone: "Etc/UTC"
     commit-message:
       prefix: "chore(actions)"
-      include: "scope"
     cooldown:
       default-days: 7
     groups:
