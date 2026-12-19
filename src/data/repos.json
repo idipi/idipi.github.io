@@ -1,0 +1,21 @@
+{
+  "title": "Repos I keep coming back to",
+  "items": [
+    {
+      "repo": "yokoffing/Betterfox",
+      "why": "The user.js my Firefox runs on every day. It pushes privacy about as far as it goes while the browser stays a normal, fully working one, and every tweak is documented, so tuning it to taste is easy."
+    },
+    {
+      "repo": "hagezi/dns-blocklists",
+      "why": "Found it through Betterfox and I love it. Very fine-grained DNS blocklists for ads, trackers and malware, in every resolver format, plus free DoH resolvers in the EU built on them. All maintained by one person."
+    },
+    {
+      "repo": "dev-sec/ansible-collection-hardening",
+      "why": "Battle-tested hardening for Linux, SSH, nginx and MySQL as Ansible roles. It replaced a pile of homegrown runbooks and manual steps for me, and running it is oddly satisfying. Kudos to the maintainers for that amount of careful work."
+    },
+    {
+      "repo": "gruntwork-io/terragrunt",
+      "why": "Terraform is the foundation for infrastructure by now. Terragrunt was a newer idea for me: it cut tons of copy-paste out of my projects and changed how I think about scaling infrastructure and laying it out in code."
+    }
+  ]
+}

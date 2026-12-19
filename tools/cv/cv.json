@@ -1,0 +1,126 @@
+{
+  "name": "Jevgeni Diede",
+  "location": "Tallinn, Estonia",
+  "email": "jevgeni.diede.work@outlook.com",
+  "site": "idipi.github.io",
+  "summary": "Cloud and site reliability engineer with over four years in production operations, including three years of 24/7 support for 8 to 10 independent Kubernetes systems on AWS and Azure under 99.9% contractual SLAs. Strongest in incident response and observability, and in automating the work that keeps coming back.",
+  "experience": [
+    {
+      "title": "Cloud Engineer",
+      "company": "Omniva, Tallinn, Estonia",
+      "dates": "Apr 2026 – Present",
+      "bullets": [
+        "Run and support the Azure environments behind business-critical logistics systems. Monitoring and incident response are part of the daily work.",
+        "Design secure, cost-efficient cloud setups together with software engineers and architects."
+      ]
+    },
+    {
+      "title": "Site Reliability Engineer – Operational Lead",
+      "company": "Corewide LLP, London, UK",
+      "dates": "Apr 2024 – Nov 2025",
+      "bullets": [
+        "Owned reliability of independent production environments on AWS and Azure: asynchronous video interviewing platforms, large-scale video hosting and EKS-based fintech systems (Helm, Terraform).",
+        "Primary escalation point for all production incidents under 24/7 support. Designed the escalation chain that stopped recurring escalation failures.",
+        "Coordinated the day-to-day work of an SRE team of 5 to 8 engineers: task allocation, on-call scheduling and incident ownership.",
+        "Ran blameless postmortems and introduced a single format for incident follow-ups, which cut down repeat incidents.",
+        "Wrote internal Python tools for engineer onboarding and offboarding and for operational reporting. Led the SRE side of a company-wide ticketing system migration.",
+        "Tracked and reported SLOs and SLIs that fed directly into client contracts, where an SLA breach meant a discount.",
+        "Mentored junior and mid-level engineers and took part in technical hiring interviews."
+      ]
+    },
+    {
+      "title": "Site Reliability Engineer",
+      "company": "Corewide LLP, London, UK",
+      "dates": "Dec 2022 – Apr 2024",
+      "bullets": [
+        "On call 24/7 for about 5 production Kubernetes clusters, each running a different application stack with its own prod, staging and dev environments.",
+        "Handled backup and recovery for MySQL and PostgreSQL databases and RAID storage, including real restores during incidents.",
+        "Built Grafana dashboards, wrote custom Prometheus exporters in Python and set up blackbox monitoring across services.",
+        "Kept tuning alert rules: for each noisy alert, worked out whether it pointed to an architectural problem or just a wrong threshold. This cut alert fatigue for the on-call rotation.",
+        "Ran Kubernetes and Docker workloads on AWS and Azure, provisioned infrastructure and monitoring with Terraform and Ansible, and maintained CI/CD pipelines in GitLab CI and GitHub Actions."
+      ]
+    },
+    {
+      "title": "IT Infrastructure Engineer",
+      "company": "PrivatBank, Dnipro, Ukraine",
+      "dates": "Dec 2021 – Nov 2022",
+      "bullets": [
+        "Monitored and maintained thousands of endpoints across all bank branches and offices with Zabbix.",
+        "Managed DNS, DHCP, SSL/TLS certificates and configuration management.",
+        "Built Node-RED workflows for ticket routing, data aggregation and operational statistics, which cut manual triage for the team."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Cloud",
+      "items": [
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "group": "Containers",
+      "items": [
+        "Kubernetes",
+        "Helm",
+        "Docker"
+      ]
+    },
+    {
+      "group": "Observability",
+      "items": [
+        "Prometheus",
+        "Grafana",
+        "Loki",
+        "Zabbix",
+        "blackbox monitoring"
+      ]
+    },
+    {
+      "group": "IaC",
+      "items": [
+        "Terraform",
+        "Ansible"
+      ]
+    },
+    {
+      "group": "CI/CD",
+      "items": [
+        "GitLab CI",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "group": "Scripting",
+      "items": [
+        "Python",
+        "Bash"
+      ]
+    },
+    {
+      "group": "Practices",
+      "items": [
+        "SLO/SLI tracking",
+        "incident management",
+        "blameless postmortems",
+        "escalation design"
+      ]
+    }
+  ],
+  "education": {
+    "school": "Oles Honchar Dnipro National University",
+    "degree": " – Bachelor’s Degree (2018–2022)"
+  },
+  "languages": [
+    "English (Professional)",
+    "Ukrainian (Native)",
+    "Russian (Fluent)",
+    "Estonian (Survival, “tasapisi”)"
+  ],
+  "pdf": {
+    "title": "Jevgeni Diede, CV",
+    "subject": "Cloud and Site Reliability Engineer CV",
+    "author": "Jevgeni Diede"
+  }
+}
